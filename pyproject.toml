@@ -1,0 +1,44 @@
+[project]
+name = "crypto-quant-core"
+version = "0.1.0"
+description = "Open-core crypto quantitative research, purged walk-forward backtesting, auditing, and paper-trading infrastructure"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "polars>=1.0",
+    "numpy>=1.26",
+    "pyarrow>=15.0",
+    "httpx>=0.27",
+    "pyyaml>=6.0",
+    "tqdm>=4.66",
+    "lightgbm>=4.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+cq-download = "crypto_quant.data.download:main"
+cq-quality = "crypto_quant.data.quality:main"
+cq-metrics = "crypto_quant.data.metrics_sync:main"
+cq-external = "crypto_quant.data.external:main"
+cq-backtest = "crypto_quant.backtest.baselines:main"
+cq-paper = "crypto_quant.live.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/crypto_quant"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

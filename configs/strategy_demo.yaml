@@ -1,0 +1,68 @@
+# Generic textbook demo strategy specification for crypto-quant-core.
+# Replace features and sleeves with your own proprietary causal signals for research/live deployment.
+
+strategy_id: demo_cs_v0
+version: "0.1.0"
+
+universe:
+  top_n: 50
+  pure_crypto: true
+  market_symbol: BTCUSDT
+  rebalance_hour_utc: 0
+  min_active_names: 30
+  history_lookback_hours: 800
+  use_metrics: false
+
+# Minimal textbook OHLCV, volatility, liquidity & funding demo features
+features:
+  - ret_1h
+  - ret_4h
+  - ret_12h
+  - ret_24h
+  - ret_72h
+  - ret_168h
+  - vol_24h
+  - vol_168h
+  - hl_range_24h
+  - log_adv_7d
+  - log_adv_30d
+  - funding_sum_24h
+
+ml_sleeve:
+  horizon_h: 72
+  delay_h: 1
+  target: y_net_vadj_72h
+  eval_target: fwd_net_ret_72h
+  retrain_every_days: 60
+  min_train_days: 365
+  val_days: 60
+  purge_hours: 73
+  smooth_alpha: 0.3
+
+flow_sleeve:
+  feature: ret_168h
+  smooth_alpha: 0.3
+
+portfolio:
+  blend_ml: 0.5
+  blend_flow: 0.5
+  gross_lev: 1.0
+  max_weight: 0.08
+  min_funding_24h: -0.0015
+  vol_target: 0.15
+  vol_lookback_hours: 336
+  vol_min_scale: 0.25
+  vol_max_scale: 1.0
+
+costs:
+  fee_bps: 5.0
+  slippage_bps: 3.0
+  funding: true
+
+risk_limits:
+  max_single_weight: 0.085
+  max_gross_lev: 1.05
+  max_net_exposure: 0.05
+  max_stale_hours: 3
+  max_daily_drawdown_halt: -0.08
+  initial_capital_usd: 10000.0

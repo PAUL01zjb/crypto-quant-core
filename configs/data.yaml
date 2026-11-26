@@ -1,0 +1,31 @@
+# 数据湖根目录（Google Drive 5TB 为主存储）
+#   auto（默认）：Colab 中 -> /content/drive/MyDrive/quant/lake（未挂载 Drive 会直接报错）
+#                其他环境 -> ./lake
+#   也可写死路径，或用环境变量 CQ_LAKE_ROOT 覆盖（如本地 Google Drive 桌面版同步目录）。
+lake_root: auto
+
+# 原始 zip 缓存。auto：Colab 中放本地盘 /content/cq_cache（Drive 挂载对大量小文件很慢），
+# 其他环境放 {lake_root}/_cache。增量更新以 Drive 上的 Parquet 为准，缓存丢失无影响。
+cache_root: auto
+
+exchange: binance
+market: um            # USDT-M 永续
+
+# 起始月份（含）。截止时间默认为数据仓库中的最新可用数据。
+start: "2022-01"
+
+# "all" = 数据仓库中所有 USDT 本位永续（包含已下架币种，避免幸存者偏差）
+# 或给出显式列表，例如 [BTCUSDT, ETHUSDT]
+symbols: all
+
+datasets:
+  - klines_1h     # OHLCV + 主动买入量
+  - funding       # 资金费率（仅月度包，当月数据需等月末或走实时 API）
+  - premium_1h    # 1h 溢价指数（永续-现货基差，月度+日度）
+  # - metrics     # 5 分钟 OI / 多空比（仅日度包，文件量大，按需开启）
+
+download:
+  workers: 16
+  verify_checksum: true
+  timeout_s: 60
+  retries: 4
